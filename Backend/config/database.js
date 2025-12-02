@@ -7,10 +7,7 @@ const connectDB = async () => {
     console.log('🔄 Connecting to MongoDB Atlas...');
     console.log('📍 Connection String: mongodb+srv://goyalom936:****@cluster0.t7ddm.mongodb.net/quiz_app');
     
-    await mongoose.connect(mongoURI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(mongoURI);
     
     console.log('');
     console.log('✅ ═══════════════════════════════════════════');

@@ -1,0 +1,25 @@
+# Environment variables
+.env
+.env.*
+*.env
+
+# Google Service Account credentials
+*-*-*-*.json
+*service*.json
+*credentials*.json
+
+# Common service account file patterns
+pure-tribute-*.json
+lucky-outpost-*.json
+
+# Node modules (if not already ignored)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
