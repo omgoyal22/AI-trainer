@@ -29,11 +29,65 @@ if (!process.env.GEMINI_API_KEY) {
     process.exit(1);
 }
 
-// Middleware
-app.use(cors({
-    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:3000', 'http://127.0.0.1:3001'],
-    credentials: true
-}));
+// Middleware - CORS configuration
+const corsOptions = {
+    origin: function (origin, callback) {
+        // Allow requests with no origin (like mobile apps, Postman, or curl requests)
+        if (!origin) return callback(null, true);
+        
+        // Always allowed origins (development and production)
+        const alwaysAllowed = [
+            'http://localhost:3000',
+            'http://localhost:3001',
+            'http://127.0.0.1:3000',
+            'http://127.0.0.1:3001'
+        ];
+        
+        // Production allowed origins (from environment or common hosting platforms)
+        const productionAllowed = [
+            process.env.FRONTEND_URL,
+            // Allow all Vercel deployments
+            /^https:\/\/.*\.vercel\.app$/,
+            // Allow custom domains if needed
+            process.env.CUSTOM_FRONTEND_URL
+        ].filter(Boolean);
+        
+        // Check if origin is in always allowed list
+        if (alwaysAllowed.indexOf(origin) !== -1) {
+            return callback(null, true);
+        }
+        
+        // In development, allow all origins
+        if (process.env.NODE_ENV !== 'production') {
+            return callback(null, true);
+        }
+        
+        // In production, check against allowed origins
+        // Check exact matches first
+        if (productionAllowed.some(allowed => {
+            if (typeof allowed === 'string') {
+                return allowed === origin;
+            }
+            // Check regex patterns (like Vercel URLs)
+            if (allowed instanceof RegExp) {
+                return allowed.test(origin);
+            }
+            return false;
+        })) {
+            return callback(null, true);
+        }
+        
+        // Log blocked origin for debugging
+        console.warn(`CORS blocked origin: ${origin}`);
+        callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    exposedHeaders: ['Content-Range', 'X-Content-Range']
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
